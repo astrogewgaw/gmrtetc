@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Literal, cast
 
 import healpy as hp
 import numpy as np
+from astropy.constants import c
 from astropy.coordinates import Latitude, Longitude, SkyCoord
 from autoregistry import Registry
 from beartype import beartype
@@ -19,9 +20,6 @@ GMRT_ELEVATION_LIMIT = 17.0
 
 # Maximum duration of a single observing run, in hours.
 MAX_RUN_LENGTH = 11.0
-
-# Speed of light, in km/s.
-SPEED_OF_LIGHT = 299792.458
 
 
 class ETCError(Exception):
@@ -500,7 +498,7 @@ class LineObservation(InterferometricObservation):
         if (self.dnu > 0.0) == (self.dv > 0.0):
             raise ETCError("SPECIFY EXACTLY ONE OF DNU OR DV. ABORT.")
         if self.dv > 0.0:
-            self.dnu = self.dv / SPEED_OF_LIGHT * self.fline
+            self.dnu = self.dv / c.to_value("km/s") * self.fline
 
     @property
     def fref(self) -> float:
